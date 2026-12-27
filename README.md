@@ -26,7 +26,7 @@ Plenty of tools can **make** a faceless video. The hard part is knowing **what**
 
 | Guessing | With HookDNA |
 | --- | --- |
-| "Questions in titles work, I think" | "45 of your posts with it did 1.83 times as well as the rest" |
+| "Questions in titles work, I think" | "45 of your posts with it did 1.93 times as well as the rest" |
 | Copying whatever is trending | Taking apart *why* it worked, and using that on your own topic |
 | A blank page every Monday | A week of ideas, each with a shot list by the second |
 | Advice from someone else's channel | Proof from yours, and a warning when it could be luck |
@@ -204,6 +204,10 @@ The black window was closed. Open `HookDNA.exe` (or `sh start.sh`) again and rel
 <details><summary><b>Factors shows no result for a hook</b></summary>
 
 It needs at least 5 posts with the hook and 5 without, each at least 3 days old. Before that it would only be a guess.
+</details>
+<details><summary><b>My channel is growing. Is the comparison still fair?</b></summary>
+
+Yes. Each post is compared with about 12 others from around the same day on the same platform, not with your whole history. A hook you only took up lately gets no credit for views that came from growth.
 </details>
 <details><summary><b>My export file is refused</b></summary>
 
