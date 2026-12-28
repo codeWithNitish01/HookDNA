@@ -131,6 +131,12 @@ class Learning(Fresh):
         self.assertAlmostEqual(score["hit"], 2.73, delta=.05)
         self.assertAlmostEqual(score["undated"], 1, delta=.05)
 
+    def test_the_plan_covers_seven_days_not_eight(self):
+        with store.db() as con:
+            store.put(con, "settings", {"days": [0, 2], "times": ["18:00"]})
+            for at, want in (("2026-12-28T15:00", ["2026-12-28T18:00", "2026-12-30T18:00"]), ("2026-12-28T20:00", ["2026-12-30T18:00", "2027-01-04T18:00"])):
+                self.assertEqual(engine.free_slots(con, datetime.fromisoformat(at)), want)
+
     def test_starters_fill_the_right_slots(self):
         with store.db() as con:
             store.put(con, "settings", {"niche": "Food", "topics": ["bread", "spices"], "days": [0, 2], "times": ["18:00"]})

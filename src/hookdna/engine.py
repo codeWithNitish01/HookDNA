@@ -178,11 +178,11 @@ def free_slots(con, now: datetime | None = None) -> list[str]:
     """Posting times in the next 7 days that have no idea yet."""
     s, now = store.settings(con), now or datetime.now()
     taken = {r[0] for r in con.execute("SELECT due FROM ideas WHERE status != 'skipped'")}
-    out = []
-    for d in range(8):
+    out, (start, end) = [], (x.isoformat(timespec="minutes") for x in (now, now + timedelta(7)))
+    for d in range(8):  # 8 dates, because the 7 days begin at this minute
         day = now.date() + timedelta(d)
         if day.weekday() in s["days"]:
-            out += [t for t in (f"{day}T{x}" for x in s["times"]) if t > now.isoformat(timespec="minutes") and t not in taken]
+            out += [t for t in (f"{day}T{x}" for x in s["times"]) if start < t <= end and t not in taken]
     return out[:56]
 
 

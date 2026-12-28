@@ -222,8 +222,8 @@ const Engine = (() => {
 
   // ---- planning ----
   function slots(d) {
-    const s = d.settings, now = stamp(), taken = new Set(d.ideas.filter(i => i.status !== 'skipped').map(i => i.due)), out = [];
-    for (let k = 0; k < 8; k++) { const day = shift(today(), k); if (s.days.includes(weekday(day))) out.push(...s.times.map(t => `${day}T${t}`).filter(t => t > now && !taken.has(t))); }
+    const s = d.settings, now = stamp(), end = shift(today(), 7) + now.slice(10), taken = new Set(d.ideas.filter(i => i.status !== 'skipped').map(i => i.due)), out = [];
+    for (let k = 0; k < 8; k++) { const day = shift(today(), k); if (s.days.includes(weekday(day))) out.push(...s.times.map(t => `${day}T${t}`).filter(t => t > now && t <= end && !taken.has(t))); }
     return out;
   }
   const addIdea = (d, i, due, source, test) => d.ideas.push({ id: d.id++, title: String(i.title).slice(0, 200), hook: String(i.hook || '').slice(0, 400), beats: (i.beats || []).map(b => String(b).slice(0, 200)).slice(0, 6), factors: (i.factors || []).slice(0, 8), due, status: d.settings.plan === 'auto' ? 'approved' : 'new', source, post: null, test: +!!test });
