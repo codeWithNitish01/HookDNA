@@ -2,6 +2,7 @@ import http.client
 import json
 import threading
 import unittest
+from unittest import mock
 
 from base import Fresh
 from hookdna import app, store
@@ -96,6 +97,13 @@ class Page(Fresh):
         self.assertEqual(ask[0]["status"], "done")
         self.assertEqual(len(self.do(do="demo", on=False)[1]["all"]["posts"]), 1)
         self.assertEqual(self.do(do="forget")[1]["all"]["posts"], [])
+
+    def test_run_says_when_it_failed(self):
+        for trouble, code in (["Add a niche or some topics first."], 1), ([], 0):
+            with mock.patch("sys.argv", ["hookdna", "run"]), mock.patch.object(app.research, "run", return_value={"did": [], "trouble": trouble}), mock.patch("builtins.print"):
+                with self.assertRaises(SystemExit) as e:
+                    app.main()
+            self.assertEqual(e.exception.code, code)
 
     def test_nonsense(self):
         for a in ({"do": "x"}, {"do": "factor", "key": "x"}, {"do": "answer", "id": 9}, {"do": "find", "url": "https://evil.example"}, {"do": "run", "only": "x"}):

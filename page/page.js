@@ -144,7 +144,9 @@
     switch (a.do) {
       case 'run': return run(a.only || '');
       case 'test': await ask('Reply with only JSON: {"ok": true}'); return { said: 'Claude answered.' };
-      case 'demo': if (job.on) E.bad('Wait until the run is finished.'); demo = !!a.on; if (demo) shown = sampleData(); return;
+      case 'demo': if (job.on) E.bad('Wait until the run is finished.'); demo = !!a.on; if (demo) shown = sampleData();
+        else { const u = new URL(location.href); u.searchParams.delete('demo'); try { history.replaceState(null, '', u); } catch { /* a framed page keeps its address */ } } // or a reload brings the sample back
+        return;
       case 'settings': { const was = d.settings.pack; Object.assign(d.settings, E.check(a.values || {})); if (d.settings.pack !== was) E.usePack(d, d.settings.pack); return; }
       case 'factor': if (!f) E.bad('Unknown factor.'); if (a.state) { f.state = a.state === 'on' ? 'on' : 'off'; for (const l of d.log) if (l.factor === f.key && l.status === 'waiting') l.status = l.state === f.state ? 'done' : 'refused'; } if ('locked' in a) f.locked = +!!a.locked; return;
       case 'add_factor': { const name = text(a, 'name', 70); if (d.factors.some(x => x.name.toLowerCase() === name.toLowerCase())) E.bad('You already have that one.'); d.factors.push({ key: 'o-' + Date.now(), name, how: text(a, 'how', 300, false), kind: 'own', state: 'on', locked: 0, n: 0, ratio: null, sure: 'few', seen: 0 }); return; }

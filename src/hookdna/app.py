@@ -269,7 +269,7 @@ def main() -> None:
     if a.command == "run":
         got = research.run(lambda step: print(step, flush=True))
         print("\n".join(got["did"] + ["Problem: " + t for t in got["trouble"]]))
-        return
+        raise SystemExit(1 if got["trouble"] else 0)  # so a timer or script can tell that something failed
     if a.demo:
         store.demo = True
         demo.build()

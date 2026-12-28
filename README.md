@@ -197,7 +197,7 @@ How do you pick an idea before you have numbers of your own? The [research metho
 
 ## Your data stays yours
 
-Everything is in the folder `.hookdna` in your home folder. There is no HookDNA server and no tracking. Only the brain you choose sees what it needs to study or plan. Search results from YouTube are removed after 30 days, as YouTube asks. Using a YouTube key means you agree to the [YouTube Terms of Service](https://www.youtube.com/t/terms); see also the [Google Privacy Policy](https://policies.google.com/privacy).
+Everything is in the folder `.hookdna` in your home folder. There is no HookDNA server and no tracking. Keys you add are kept there as plain text in `keys.json`, so never share that folder. Only the brain you choose sees what it needs to study or plan. Search results from YouTube are removed after 30 days, as YouTube asks. Using a YouTube key means you agree to the [YouTube Terms of Service](https://www.youtube.com/t/terms); see also the [Google Privacy Policy](https://policies.google.com/privacy).
 
 ## Questions
 
