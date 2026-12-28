@@ -253,6 +253,24 @@ class Claude(Fresh):
         with store.db() as con:
             self.assertEqual(store.rows(con, "SELECT * FROM ideas")[0]["title"], "Ünï")
 
+    def test_tamil_and_telugu_hooks(self):
+        cases = [
+            ("பாலம் ஏன் வளைகிறது?", {"mystery": True, "question": True}),
+            ("Bridge yen bend aagudhu?", {"mystery": True, "question": True}),
+            ("வீடு அல்லது கார்?", {"versus": True, "question": True}),
+            ("உங்கள் முதல் தவறு", {"you": True}),
+            ("Idli vs dosa, unga pick?", {"versus": True, "you": True}),
+            ("వంతెన ఎందుకు వంగుతుంది?", {"mystery": True, "question": True}),
+            ("Phone enduku heat avtundi?", {"mystery": True, "question": True}),
+            ("ఇల్లు లేదా కారు?", {"versus": True, "question": True}),
+            ("మీ మొదటి తప్పు", {"you": True}),
+            ("Tea leda coffee, mee choice?", {"versus": True, "you": True}),
+        ]
+        for title, expected in cases:
+            got = engine.traits({"title": title})
+            for k, v in expected.items():
+                self.assertEqual(got[k], v, f"{title!r} -> {k}")
+
 
 if __name__ == "__main__":
     unittest.main()

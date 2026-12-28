@@ -25,11 +25,11 @@ def hour(p):
 # key, name, how to use it, on at the start, test on a post (None = cannot tell)
 MEASURED = [
     ("short", "Under 35 seconds", "Cut everything that does not move the story on.", True, lambda p: p["seconds"] < 35 if p["seconds"] else None),
-    ("mystery", "Starts a mystery", "Open with how, why, what or a secret, and answer it at the end.", True, lambda p: bool(words(r"\b(how|why|what|secret|hidden|truth|never|nobody|kyun|kaise|kya)\b")(p["title"]))),
+    ("mystery", "Starts a mystery", "Open with how, why, what or a secret, and answer it at the end.", True, lambda p: bool(words(r"\b(how|why|what|secret|hidden|truth|never|nobody|kyun|kaise|kya|yen|eppadi|enna|ragasiyam|unmai|enduku|ela|enti|rahasyam|nijam)\b|ஏன்|எப்படி|என்ன|ரகசியம்|உண்மை|யாருக்கும்|ఎందుకు|ఎలా|ఏంటి|రహస్యం|నిజం")(p["title"]))),
     ("question", "Title asks a question", "Ask one question the viewer wants answered.", True, lambda p: "?" in p["title"]),
     ("number", "Number in the title", "Promise an exact amount: 3 things, 7 days.", False, lambda p: bool(words(r"\d")(re.sub(r"#\w+", "", p["title"])))),
-    ("versus", "Compares two things", "Put two things side by side and make people pick.", False, lambda p: bool(words(r"\b(vs?|versus|or|then and now|better|biggest|ya)\b")(p["title"]))),
-    ("you", "Speaks to the viewer", "Say you and your, not people and they.", False, lambda p: bool(words(r"\b(you|your|aap|tum|apka|aapka)\b")(p["title"]))),
+    ("versus", "Compares two things", "Put two things side by side and make people pick.", False, lambda p: bool(words(r"\b(vs?|versus|or|then and now|better|biggest|ya|alladhu|illai|leda)\b|அல்லது|இல்லை|விட|లేదా|కంటే")(p["title"]))),
+    ("you", "Speaks to the viewer", "Say you and your, not people and they.", False, lambda p: bool(words(r"\b(you|your|aap|tum|apka|aapka|neenga|nee|unga|unakku|meeru|nuvvu|mee|neeku)\b|நீங்கள்|நீ|உங்கள்|உனக்கு|మీరు|నువ్వు|మీ|నీకు")(p["title"]))),
     ("brief", "Title under 45 characters", "Short enough to read in one glance on a phone.", True, lambda p: len(p["title"]) < 45),
     ("evening", "Posted 5 to 9 in the evening", "Set the posting times in Controls.", False, lambda p: None if hour(p) is None else 17 <= hour(p) < 21),
     ("weekend", "Posted at the weekend", "Set the posting days in Controls.", False, lambda p: datetime.fromisoformat(p["published"]).weekday() > 4 if p["published"] else None),
