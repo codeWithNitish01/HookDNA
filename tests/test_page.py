@@ -69,6 +69,24 @@ class Page(Fresh):
                 for a, b in zip(out["series"][p][kind]["values"], series[p][kind]["values"]):
                     self.assertAlmostEqual(a, b)
 
+    def test_tamil_and_telugu_hooks_match_python(self):
+        titles = [
+            "பாலம் ஏன் வளைகிறது?",
+            "Bridge yen bend aagudhu?",
+            "வீடு அல்லது கார்?",
+            "உங்கள் முதல் தவறு",
+            "Idli vs dosa, unga pick?",
+            "వంతెన ఎందుకు వంగుతుంది?",
+            "Phone enduku heat avtundi?",
+            "ఇల్లు లేదా కారు?",
+            "మీ మొదటి తప్పు",
+            "Tea leda coffee, mee choice?",
+        ]
+        base = build_page.base()
+        out = self.js(base, f"return {json.dumps(titles, ensure_ascii=False)}.map(title => Engine.traits({{title}}));")
+        for title, got in zip(titles, out):
+            self.assertEqual(got, engine.traits({"title": title}), title)
+
     def test_page_is_one_file(self):
         page = build_page.build()
         self.assertNotRegex(page, r'<(script|link)[^>]+(src|href)="(?!data:)')

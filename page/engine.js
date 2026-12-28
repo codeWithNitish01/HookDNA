@@ -156,9 +156,9 @@ const Engine = (() => {
   const hour = p => (p.published || '').length > 10 ? +p.published.slice(11, 13) : null, has = (re, t) => re.test(t);
   const TESTS = {
     short: p => p.seconds ? p.seconds < 35 : null,
-    mystery: p => has(/\b(how|why|what|secret|hidden|truth|never|nobody|kyun|kaise|kya)\b/i, p.title),
+    mystery: p => has(/\b(how|why|what|secret|hidden|truth|never|nobody|kyun|kaise|kya|yen|eppadi|enna|ragasiyam|unmai|enduku|ela|enti|rahasyam|nijam)\b|ஏன்|எப்படி|என்ன|ரகசியம்|உண்மை|யாருக்கும்|ఎందుకు|ఎలా|ఏంటి|రహస్యం|నిజం/i, p.title),
     question: p => p.title.includes('?'), number: p => /\d/.test(p.title.replace(/#[\p{L}\p{N}_]+/gu, '')),
-    versus: p => has(/\b(vs?|versus|or|then and now|better|biggest|ya)\b/i, p.title), you: p => has(/\b(you|your|aap|tum|apka|aapka)\b/i, p.title),
+    versus: p => has(/\b(vs?|versus|or|then and now|better|biggest|ya|alladhu|illai|leda)\b|அல்லது|இல்லை|விட|లేదా|కంటే/i, p.title), you: p => has(/\b(you|your|aap|tum|apka|aapka|neenga|nee|unga|unakku|meeru|nuvvu|mee|neeku)\b|நீங்கள்|நீ|உங்கள்|உனக்கு|మీరు|నువ్వు|మీ|నీకు/i, p.title),
     brief: p => p.title.length < 45, evening: p => hour(p) == null ? null : hour(p) >= 17 && hour(p) < 21, weekend: p => p.published ? weekday(p.published) > 4 : null,
   };
   const traits = post => { const p = { ...post, title: (post.title || '').split('\n')[0] }; return Object.fromEntries(Object.entries(TESTS).map(([k, t]) => [k, t(p)])); };
