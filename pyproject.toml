@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "hookdna"
-version = "0.4.0"
+version = "0.4.1"
 description = "Find out why videos in your niche take off, and turn it into rules you control."
 readme = "README.md"
 license = "MIT"
