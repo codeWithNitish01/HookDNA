@@ -3,12 +3,14 @@ from __future__ import annotations
 import json
 import random
 import re
+from bisect import bisect_left, bisect_right
 from datetime import date, datetime, timedelta
 from statistics import median
 
 from . import packs, store
 
 ENOUGH = 5  # posts needed with a factor, and without it
+NEAR = 12  # a post is compared with this many others from around the same day
 BETTER, WORSE = 1.25, 0.8
 
 
@@ -61,15 +63,30 @@ def traits(post: dict) -> dict:
     return {k: t(p) for k, t in TESTS.items()}
 
 
+def usual(posts: list[dict]) -> dict:
+    """Day -> median views of the posts nearest to it, so a growing channel does not flatter its newest posts."""
+    dated = sorted((date.fromisoformat(p["published"][:10]).toordinal(), p["views"]) for p in posts if p["published"])
+    days = [d for d, _ in dated]
+    out = {None: median(p["views"] for p in posts)}
+    for at in set(days):
+        i = bisect_left(days, at)
+        far = sorted(abs(d - at) for d in days[max(0, i - NEAR):bisect_right(days, at) + NEAR])
+        reach = far[min(NEAR, len(far) - 1)]  # everything on the furthest day counts too
+        out[date.fromordinal(at).isoformat()] = median(v for _, v in dated[bisect_left(days, at - reach):bisect_right(days, at + reach)])
+    return out
+
+
 def scored(con) -> list[dict]:
-    """Posts at least 3 days old, each compared with the median of its own platform."""
+    """Posts at least 3 days old, each compared with what was usual on its own platform around that time."""
     old = (date.today() - timedelta(3)).isoformat()
     posts = store.rows(con, "SELECT * FROM posts WHERE id != 'Total' AND views IS NOT NULL AND (published IS NULL OR published < ?)", old)
     out = []
     for place in {p["platform"] for p in posts}:
         mine = [p for p in posts if p["platform"] == place]
-        mid = median(p["views"] for p in mine)
-        out += [{**p, "score": p["views"] / mid} for p in mine if mid]
+        mid = usual(mine)
+        for p in mine:
+            if m := mid[p["published"][:10] if p["published"] else None]:
+                out.append({**p, "score": p["views"] / m})
     return out
 
 

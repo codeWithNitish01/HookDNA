@@ -98,6 +98,39 @@ class Learning(Fresh):
         hits = sum(engine.compare([rnd.lognormvariate(0, 1) for _ in range(12)], [rnd.lognormvariate(0, 1) for _ in range(12)])[1] == "clear" for _ in range(200))
         self.assertLess(hits, 14)
 
+    def grown(self, con, seed, lift=1.0):
+        """A channel that grew tenfold over 60 posts and took up question titles on the way."""
+        rnd = random.Random(seed)
+        con.execute("DELETE FROM posts")
+        con.execute("DELETE FROM log")
+        for i in range(60):
+            ask = rnd.random() < .1 + .8 * i / 59
+            con.execute("INSERT INTO posts (platform, id, title, views, published, seconds) VALUES ('youtube', ?, ?, ?, ?, 50)",
+                        (str(i), "Is it?" if ask else "It is", 1000 * 10 ** (i / 59) * rnd.lognormvariate(0, .8) * (lift if ask else 1),
+                         (date.today() - timedelta(4 + 3 * (59 - i))).isoformat()))
+        engine.learn(con)
+        return self.factor(con)
+
+    def test_growth_is_not_credited_to_a_hook(self):
+        with store.db() as con:
+            clear = sum(self.grown(con, seed)["sure"] == "clear" for seed in range(30))
+        self.assertLessEqual(clear, 3)
+
+    def test_a_real_hook_is_still_found_on_a_growing_channel(self):
+        with store.db() as con:
+            found = [self.grown(con, seed, 3.0) for seed in range(20)]
+        self.assertGreaterEqual(sum(f["sure"] == "clear" and f["ratio"] >= engine.BETTER for f in found), 14)
+
+    def test_a_post_is_scored_against_posts_of_its_own_time(self):
+        with store.db() as con:
+            posts(con, 20, "Then", 100, days=300)
+            posts(con, 30, "Now", 10000, days=10)
+            con.execute("INSERT INTO posts (platform, id, title, views, published) VALUES ('youtube', 'hit', 'Hit', 300, ?)", ((date.today() - timedelta(299)).isoformat(),))
+            con.execute("INSERT INTO posts (platform, id, title, views) VALUES ('youtube', 'undated', 'No date', 10000)")
+            score = {p["id"]: p["score"] for p in engine.scored(con)}
+        self.assertAlmostEqual(score["hit"], 2.73, delta=.05)
+        self.assertAlmostEqual(score["undated"], 1, delta=.05)
+
     def test_starters_fill_the_right_slots(self):
         with store.db() as con:
             store.put(con, "settings", {"niche": "Food", "topics": ["bread", "spices"], "days": [0, 2], "times": ["18:00"]})

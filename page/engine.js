@@ -2,7 +2,7 @@
 // BASE (factor list, idea shapes, defaults, sample) comes from the Python code when the page is built.
 'use strict';
 const Engine = (() => {
-  const PLATFORMS = ['youtube', 'facebook', 'instagram', 'tiktok'], DAY = 864e5, SPAN = 57, ENOUGH = 5;
+  const PLATFORMS = ['youtube', 'facebook', 'instagram', 'tiktok'], DAY = 864e5, SPAN = 57, ENOUGH = 5, NEAR = 12;
   const pad = n => String(n).padStart(2, '0');
   const isoDay = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   const today = () => isoDay(new Date()), stamp = () => { const d = new Date(); return `${isoDay(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}`; };
@@ -162,9 +162,27 @@ const Engine = (() => {
     brief: p => p.title.length < 45, evening: p => hour(p) == null ? null : hour(p) >= 17 && hour(p) < 21, weekend: p => p.published ? weekday(p.published) > 4 : null,
   };
   const traits = post => { const p = { ...post, title: (post.title || '').split('\n')[0] }; return Object.fromEntries(Object.entries(TESTS).map(([k, t]) => [k, t(p)])); };
+  function usual(posts) { // day -> median views of the posts nearest to it, so a growing channel does not flatter its newest posts
+    const dated = posts.filter(p => p.published).map(p => [num(p.published), p.views]).sort((a, b) => a[0] - b[0]), out = new Map([[null, median(posts.map(p => p.views))]]);
+    for (let i = 0, end; i < dated.length; i = end) {
+      const at = dated[i][0], gap = k => Math.abs(dated[k][0] - at);
+      for (end = i; end < dated.length && !gap(end);) end++;
+      let from = i, to = end; // [from, to) grows to the nearest day on either side; everything on that day counts
+      while (to - from <= NEAR && to - from < dated.length) {
+        const reach = Math.min(from ? gap(from - 1) : Infinity, to < dated.length ? gap(to) : Infinity);
+        while (from && gap(from - 1) <= reach) from--;
+        while (to < dated.length && gap(to) <= reach) to++;
+      }
+      out.set(at, median(dated.slice(from, to).map(x => x[1])));
+    }
+    return out;
+  }
   function scored(d) {
     const old = shift(today(), -3), posts = d.posts.filter(p => p.id !== 'Total' && p.views != null && (!p.published || p.published < old)), out = [];
-    for (const place of new Set(posts.map(p => p.platform))) { const mine = posts.filter(p => p.platform === place), mid = median(mine.map(p => p.views)); if (mid) out.push(...mine.map(p => ({ ...p, score: p.views / mid }))); }
+    for (const place of new Set(posts.map(p => p.platform))) {
+      const mine = posts.filter(p => p.platform === place), mid = usual(mine);
+      for (const p of mine) { const m = mid.get(p.published ? num(p.published) : null); if (m) out.push({ ...p, score: p.views / m }); }
+    }
     return out;
   }
   function compare(yes, no) {
