@@ -75,6 +75,14 @@ class Exports(Fresh):
             self.add(raw)
         self.assertEqual(self.post("instagram"), [])
 
+    def test_non_finite_numbers_are_ignored(self):
+        for bad in ("inf", "-inf", "NaN"):
+            self.assertIsNone(tracking.number(bad))
+        raw = "Content,Video title,Views,Video publish time\nabc,Bad,inf,2026-12-01\ndef,Good,100,2026-12-02\n"
+        self.assertEqual(self.add(raw), {"platform": "youtube", "videos": 2, "days": 0})
+        self.assertEqual([(p["id"], p["views"]) for p in sorted(self.post("youtube"), key=lambda x: x["id"])],
+                         [("abc", None), ("def", 100.0)])
+
     def test_zip_csv_size_limit_is_cumulative(self):
         raw = zipped(first="123456", second="abcdef")
         with mock.patch.object(tracking, "MAX_CSV", 10):

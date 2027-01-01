@@ -2,6 +2,7 @@
 from __future__ import annotations
 import csv
 import io
+import math
 import zipfile
 from datetime import date, datetime, timedelta
 
@@ -24,9 +25,10 @@ WHEN = ("%Y-%m-%d", "%b %d, %Y", "%m/%d/%Y %H:%M", "%m/%d/%Y", "%Y-%m-%d %H:%M:%
 
 def number(text):
     try:
-        return float(text.replace(",", "").strip())
+        n = float(text.replace(",", "").strip())
     except ValueError:
         return None
+    return n if math.isfinite(n) else None
 
 
 def when(text):
