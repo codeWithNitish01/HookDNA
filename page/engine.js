@@ -24,7 +24,8 @@ const Engine = (() => {
 
   // ---- reading exports ----
   const COLUMNS = { id: ['content', 'post id', 'video link'], title: ['video title', 'title', 'description'], published: ['video publish time', 'publish time', 'post time'],
-    seconds: ['duration', 'duration (sec)'], views: ['views', 'total views', 'plays', 'impressions'], likes: ['likes', 'total likes', 'reactions'],
+    // Impressions and views are different metrics; never substitute one for the other.
+    seconds: ['duration', 'duration (sec)'], views: ['views', 'total views', 'plays'], likes: ['likes', 'total likes', 'reactions'],
     comments: ['comments', 'total comments'], shares: ['shares', 'total shares'], watched: ['average percentage viewed (%)'], url: ['permalink', 'video link'] };
   const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
   function when(text) {
@@ -58,6 +59,7 @@ const Engine = (() => {
     const read = b => { try { return new TextDecoder('utf-8', { fatal: true }).decode(b); } catch { bad('That file could not be read as CSV.'); } };
     if (raw[0] !== 0x50 || raw[1] !== 0x4b) return [read(raw)];
     const v = new DataView(raw.buffer, raw.byteOffset, raw.byteLength), out = [];
+    let total = 0;
     try {
       let e = raw.length - 22; while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
       let at = v.getUint32(e + 16, true);
@@ -65,11 +67,15 @@ const Engine = (() => {
         const how = v.getUint16(at + 10, true), size = v.getUint32(at + 20, true), full = v.getUint32(at + 24, true), nl = v.getUint16(at + 28, true), head = v.getUint32(at + 42, true);
         const name = new TextDecoder().decode(raw.subarray(at + 46, at + 46 + nl));
         at += 46 + nl + v.getUint16(at + 30, true) + v.getUint16(at + 32, true);
-        if (!/\.csv$/i.test(name) || full > 3e7) continue;
+        if (!/\.csv$/i.test(name)) continue;
+        total += full;
+        if (total > 3e7) bad('The CSV files in that zip are too large.');
         const from = head + 30 + v.getUint16(head + 26, true) + v.getUint16(head + 28, true), body = raw.subarray(from, from + size);
-        out.push(read(how ? new Uint8Array(await new Response(new Blob([body]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()) : body));
+        const data = how ? new Uint8Array(await new Response(new Blob([body]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()) : body;
+        if (data.length > 3e7) bad('That file is too large.');
+        out.push(read(data));
       }
-    } catch { bad('That zip file could not be opened.'); }
+    } catch (e) { if (/too large|could not be read as CSV/.test(e.message)) throw e; bad('That zip file could not be opened.'); }
     return out;
   }
   async function add(d, raw) {
@@ -83,6 +89,7 @@ const Engine = (() => {
       if (where) {
         const at = Object.fromEntries(Object.entries(COLUMNS).map(([c, names]) => [c, head.indexOf(names.find(has))]));
         if (at.views < 0) bad('The file has no Views column.');
+        if (at.id < 0) bad('The file has no video or post ID column.');
         for (const r of lines) {
           const id = r.length === head.length && r[at.id].trim(); if (!id) continue;
           const p = { platform: where, id: id.slice(0, 200) };
