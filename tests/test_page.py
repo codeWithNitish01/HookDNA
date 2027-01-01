@@ -75,6 +75,27 @@ class Page(Fresh):
         out = self.js(build_page.base(), f"return {json.dumps(titles)}.map(title=>Engine.traits({{title}}))")
         self.assertEqual(out, [engine.traits({"title": t}) for t in titles])
 
+    def test_page_export_guards_match_python(self):
+        base = build_page.base()
+        out = self.js(
+            base,
+            """
+            const check = async (raw) => {
+              const d = Engine.empty();
+              try { await Engine.add(d, new Uint8Array(fs.readFileSync(dir + raw))); return 'OK'; }
+              catch (e) { return e.message; }
+            };
+            return {
+              impressions: await check('imp'),
+              missingId: await check('noid'),
+            };
+            """,
+            imp=b"Content,Video title,Impressions\nabc,Example,1200\n",
+            noid=b"Account username,Views\nshop,1200\n",
+        )
+        self.assertEqual(out["impressions"], "The file has no Views column.")
+        self.assertEqual(out["missingId"], "The file has no video or post ID column.")
+
     def test_page_is_one_file(self):
         page = build_page.build()
         self.assertNotRegex(page, r'<(script|link)[^>]+(src|href)="(?!data:)')
